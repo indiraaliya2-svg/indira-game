@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Jelajah Nusantara</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#eaf7ff;
+text-align:center;
+}
+
+h1{
+color:#1b4fa0;
+}
+
+#board{
+display:grid;
+grid-template-columns:repeat(6,100px);
+gap:6px;
+justify-content:center;
+margin-top:20px;
+}
+
+.tile{
+height:100px;
+border:2px solid black;
+border-radius:10px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:12px;
+font-weight:bold;
+position:relative;
+padding:5px;
+}
+
+.maritim{
+background:linear-gradient(#1da1f2,#9bdcff);
+}
+
+.agraris{
+background:linear-gradient(#5fbf5f,#c8f7c5);
+}
+
+.start{
+background:gold;
+}
+
+.pion{
+font-size:26px;
+position:absolute;
+bottom:5px;
+}
+
+button{
+padding:10px 20px;
+font-size:16px;
+border:none;
+background:#1b4fa0;
+color:white;
+border-radius:10px;
+cursor:pointer;
+margin-top:10px;
+}
+
+#dice{
+font-size:28px;
+margin:10px;
+}
+
+.popup{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:white;
+border:3px solid black;
+padding:20px;
+border-radius:12px;
+display:none;
+width:300px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🌏 Jelajah Nusantara</h1>
+<h3>Petualangan Negara Maritim & Agraris</h3>
+
+Pilih Karakter:
+<select id="char">
+<option value="⛵">Arka si Pelaut</option>
+<option value="🌾">Dara si Petani</option>
+<option value="🤿">Banyu si Penyelam</option>
+<option value="🍇">Gendis si Pekebun</option>
+</select>
+
+<div id="board"></div>
+
+<div id="dice">🎲</div>
+
+<button onclick="rollDice()">Lempar Dadu</button>
+
+<h3>Poin Hasil Alam: <span id="score">0</span></h3>
+
+<div id="popup" class="popup">
+<p id="text"></p>
+<button onclick="closePopup()">OK</button>
+</div>
+
+<script>
+
+const tiles=[
+"Dermaga Pusat",
+"Pelabuhan Tanjung Priok",
+"Terumbu Karang Bunaken",
+"Ladang Garam",
+"Budidaya Mutiara",
+"Lumbung Padi Karawang",
+"Perkebunan Teh",
+"Hutan Jati",
+"Peternakan Sapi",
+"Jaring Samudra",
+"Panen Raya",
+"Tambak Udang",
+"Rumput Laut",
+"Perkebunan Kopi",
+"Sawah Subak Bali",
+"Hutan Mangrove",
+"Perkebunan Kelapa",
+"Budidaya Ikan",
+"Perkebunan Kakao",
+"Pantai Nelayan"
+]
+
+let board=document.getElementById("board")
+
+tiles.forEach((t,i)=>{
+
+let tile=document.createElement("div")
+
+tile.classList.add("tile")
+
+if(i==0) tile.classList.add("start")
+else if(i<=4 || i==9) tile.classList.add("maritim")
+else tile.classList.add("agraris")
+
+tile.id="tile"+i
+tile.innerText=t
+
+board.appendChild(tile)
+
+})
+
+let pos=0
+let score=0
+
+function drawPion(){
+
+document.querySelectorAll(".pion").forEach(p=>p.remove())
+
+let pion=document.createElement("div")
+
+pion.className="pion"
+
+pion.innerText=document.getElementById("char").value
+
+document.getElementById("tile"+pos).appendChild(pion)
+
+}
+
+drawPion()
+
+function rollDice(){
+
+let dice=Math.floor(Math.random()*6)+1
+
+document.getElementById("dice").innerText="🎲 "+dice
+
+pos+=dice
+
+if(pos>=tiles.length){
+
+pos=pos%tiles.length
+score+=10
+
+popup("Kamu melewati Dermaga Pusat!\n+10 Poin Hasil Alam")
+
+updateScore()
+
+}
+
+drawPion()
+
+eventTile()
+
+}
+
+function eventTile(){
+
+let tile=tiles[pos]
+
+if(tile=="Jaring Samudra"){
+
+popup("🌊 Jaring Samudra!\nSebutkan 3 hasil laut Indonesia!")
+
+}
+
+else if(tile=="Panen Raya"){
+
+popup("🌾 Panen Raya!\nMengapa Indonesia disebut negara agraris?")
+
+}
+
+else{
+
+score+=5
+updateScore()
+
+popup("Kamu tiba di "+tile+"\n+5 Poin Hasil Alam\n\nTahukah kamu?\nIndonesia memiliki lebih dari 17.000 pulau!")
+
+}
+
+}
+
+function updateScore(){
+
+document.getElementById("score").innerText=score
+
+}
+
+function popup(text){
+
+document.getElementById("text").innerText=text
+
+document.getElementById("popup").style.display="block"
+
+}
+
+function closePopup(){
+
+document.getElementById("popup").style.display="none"
+
+}
+
+</script>
+
+</body>
+</html>
